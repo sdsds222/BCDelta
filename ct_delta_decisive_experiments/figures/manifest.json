@@ -1,0 +1,12 @@
+{
+  "method": "Coherence-Transport Delta",
+  "source": "results/blind",
+  "files": [
+    "zh/fig01_gaussian_fuzzy_recall.pdf",
+    "zh/fig02_blind_long_horizon.pdf",
+    "zh/fig03_mechanism_and_coherence.pdf",
+    "en/fig01_gaussian_fuzzy_recall.pdf",
+    "en/fig02_blind_long_horizon.pdf",
+    "en/fig03_mechanism_and_coherence.pdf"
+  ]
+}

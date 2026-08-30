@@ -1,0 +1,18 @@
+{
+  "delta": {
+    "config": "delta__eta-0.05__mu-0__trace-0__hl-1e+30",
+    "validation_mse": 0.3745947105713623
+  },
+  "delta_x2": {
+    "config": "delta_x2__eta-0.05__mu-0.1__trace-0__hl-1e+30",
+    "validation_mse": 0.36095354311883426
+  },
+  "prev_replay": {
+    "config": "prev_replay__eta-0.05__mu-0.025__trace-1__hl-1e+30",
+    "validation_mse": 0.3751475927210801
+  },
+  "trr_delta": {
+    "config": "trr_delta__eta-0.05__mu-0.025__trace-0.8__hl-1e+30",
+    "validation_mse": 0.3744711842154687
+  }
+}

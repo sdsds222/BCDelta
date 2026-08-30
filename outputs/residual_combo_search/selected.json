@@ -1,0 +1,26 @@
+{
+  "delta": {
+    "config": "delta__eta-0.025__aux-0.025__trace-0__hl-1e+30",
+    "validation_mse": 0.3776064563678087
+  },
+  "dual_rate": {
+    "config": "dual_rate__eta-0.1__aux-0.125__trace-0__hl-1e+30",
+    "validation_mse": 0.3734263507236894
+  },
+  "dual_address": {
+    "config": "dual_address__eta-0.05__aux-0.01__trace-0.95__hl-1e+30",
+    "validation_mse": 0.383531072516543
+  },
+  "shared_residual": {
+    "config": "shared_residual__eta-0.05__aux-0.01__trace-0.8__hl-65536",
+    "validation_mse": 0.3861604798476554
+  },
+  "query_difference": {
+    "config": "query_difference__eta-0.05__aux--0.5__trace-0.95__hl-1e+30",
+    "validation_mse": 0.37644900579861523
+  },
+  "smooth_residual": {
+    "config": "smooth_residual__eta-0.05__aux-0.025__trace-0.8__hl-1e+30",
+    "validation_mse": 0.37600974127228715
+  }
+}

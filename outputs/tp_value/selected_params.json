@@ -1,0 +1,22 @@
+{
+  "delta": {
+    "config": "wk_ek_qk__eta-0.05__trace-0__hl-16384",
+    "stable": true,
+    "validation_mse": 0.9398987016093147
+  },
+  "s3": {
+    "config": "s3__eta-0.1__long-16384__ratio-0.25",
+    "stable": true,
+    "validation_mse": 0.9204220973559284
+  },
+  "tp": {
+    "config": "wk_ek1_qk1__eta-1__trace-0.95__hl-16384",
+    "stable": true,
+    "validation_mse": 0.8364634899334678
+  },
+  "variant2": {
+    "config": "wk_ek1_qk__eta-0.05__trace-0.2__hl-16384",
+    "stable": true,
+    "validation_mse": 0.9472800513868441
+  }
+}

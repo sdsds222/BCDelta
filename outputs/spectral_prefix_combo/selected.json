@@ -1,0 +1,30 @@
+{
+  "delta": {
+    "config": "delta__eta-0.025__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.3776064563678087
+  },
+  "query_protect": {
+    "config": "query_protect__eta-0.05__rate-1__long-1e+30__decay-1__protect-0.75__power-0",
+    "validation_mse": 0.3681034647150223
+  },
+  "wavelength_delta": {
+    "config": "wavelength_delta__eta-0.05__rate-0.5__long-65536__decay-0.125__protect-0__power-1",
+    "validation_mse": 0.3735178813076521
+  },
+  "spectral_protect": {
+    "config": "spectral_protect__eta-0.05__rate-1__long-65536__decay-0.25__protect-1__power-1",
+    "validation_mse": 0.3664905149887921
+  },
+  "hybrid_protect": {
+    "config": "hybrid_protect__eta-0.06__rate-0.25__long-1e+30__decay-1__protect-1__power-1",
+    "validation_mse": 0.36575740393441714
+  },
+  "combined_protect": {
+    "config": "combined_protect__eta-0.06__rate-0.65__long-1e+30__decay-1__protect-0.25__power-1",
+    "validation_mse": 0.36339300688992293
+  },
+  "band_residual": {
+    "config": "band_residual__eta-0.1__rate-0.5__long-65536__decay-0.25__protect-0__power-1",
+    "validation_mse": 0.3927433136005731
+  }
+}

@@ -1,0 +1,469 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont[
+  Path=../../S3-Delta-final/paper/fonts/,
+  AutoFakeBold=2.5,
+  AutoFakeSlant=0.18
+]{NotoSansCJKsc-Regular.otf}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\usepackage[left=2.2cm,right=2.2cm,top=2.15cm,bottom=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{../ct_delta_decisive_experiments/figures/zh/}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xspace}
+\usepackage{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev]{cleveref}
+\usepackage[authoryear,round]{natbib}
+
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\crefname{equation}{式}{式}
+\crefname{figure}{图}{图}
+\crefname{table}{表}{表}
+\crefname{section}{节}{节}
+
+\definecolor{deepred}{HTML}{B33C38}
+\definecolor{darkgray}{HTML}{59636E}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepred,
+  citecolor=darkgray,
+  urlcolor=deepred,
+  pdftitle={Block-Coherent Delta: A Parallel Geometry-Conditioned Operator for Long-Horizon Fuzzy Spatial Memory},
+  pdfauthor={Dian Yu}
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.16em}
+\setlength{\emergencystretch}{1.5em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.18em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.18em,topsep=0.25em}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\M}{\bm{M}}
+\newcommand{\A}{\bm{A}}
+\newcommand{\B}{\bm{B}}
+\newcommand{\Kmat}{\bm{K}}
+\newcommand{\Gmat}{\bm{G}}
+\newcommand{\Dmat}{\bm{D}}
+\newcommand{\kvec}{\bm{k}}
+\newcommand{\hvec}{\bm{h}}
+\newcommand{\dvec}{\bm{d}}
+\newcommand{\vvec}{\bm{v}}
+\newcommand{\evec}{\bm{e}}
+\newcommand{\pvec}{\bm{p}}
+\newcommand{\wvec}{\bm{\omega}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\method}{BC-Delta\xspace}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\textbf{Block-Coherent Delta：\\
+面向长程空间模糊记忆的块相干并行算子}\\[0.45em]
+\large Block-Coherent Delta:\\
+A Parallel Geometry-Conditioned Operator for Long-Horizon Fuzzy Spatial Memory}
+\author{Dian Yu\thanks{通信作者：\href{mailto:dian.yu2@student.unsw.edu.au}{dian.yu2@student.unsw.edu.au}；
+\href{https://orcid.org/0009-0002-0107-1014}{ORCID：0009-0002-0107-1014}}\\
+University of New South Wales\\Sydney, NSW 2052, Australia}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+带坐标的数据流具有两种并不一致的秩序：观测按时间到达，记忆却应按物理位置重新唤起。标准 Delta 快速权重只在当前键方向校正一个键值关联，因此把相邻观测当作彼此独立的写入；这忽略了连续扫描中最直接的先验：相邻位置键的重叠本身就在说明，两次观测可能属于同一个局部空间邻域。
+
+本文提出 Block-Coherent Delta（\method）。每一步由当前键与前一键形成最小的二地址块。该块的 $2\times2$ Gram 矩阵给出两个互不串扰的对偶写入方向，而两键的平方余弦相干度决定当前观测应向前一地址运输多少。完整更新在当前地址执行一次标准残差校正，并在相干时对前一地址执行一次软运输；当两键正交、完全重合或序列起始时，算子自然退化为 Delta。该结构不使用门控网络，不引入手工窗口长度，除学习率外不增加任务相关动态参数。
+
+在冻结的 S3 风格历史高斯邻域召回协议上，我们评估了简单、混合和复杂路线，静态与动态值场，16K--262K 序列以及五个完全未参与开发的随机种子。\method 相对同学习率 Delta 在全部 70 个盲测配对中获胜，平均配对误差下降 $4.51\%$（95\% CI：$[4.18,4.92]$）；相对更强的预设 Delta，下降 $6.64\%$（$[5.66,7.61]$）。在 262K 复杂动态与静态环境中，改善分别为 $8.24\%$ 与 $4.56\%$。必要消融排除了简单的数据复用、无条件传播、去除 Gram 校正和单残差局部预条件等解释。由于每步更新是一个输入可预先计算的秩二仿射映射，完整递推可由结合律前缀扫描并行化。\method 因而可作为二维或三维坐标流中 Mamba、LSTM 与一般 RNN 的固定容量空间感知插件。
+
+\noindent\textbf{关键词：}快速权重；Delta规则；空间关联记忆；Fourier位置编码；前缀扫描；空间感知循环网络
+\end{abstract}
+
+\begin{center}
+\begin{minipage}{0.92\linewidth}
+\small
+\textbf{核心哲学。} Delta 回答“当前地址应如何改正”，\method 进一步问“当前事实是否也应修复刚刚经过的邻近地址”。答案既不由时间距离硬编码，也不由神经门控猜测，而由地址几何直接给出：先用局部 Gram 对偶把两个写入方向分开，再按两键相干度运输当前事实。\emph{先解耦地址，再服从几何运输}，是全文唯一的机制主线。
+
+\textbf{术语边界。} “块”仅指相邻两键构成的最小局部地址块，不是人为设定的长度 $B$；“相干”仅指位置键的平方余弦；“运输”指把当前观测的残差软写入前一地址。本文不使用学习门控，也不声称已经完成端到端 Mamba、LSTM 或机器人实验。
+\end{minipage}
+\end{center}
+
+\section{引言}
+
+移动机器人、无人机、连续画布、点云流和按路线扫描的图像都被序列化为时间步骤，但它们真正发生在二维或三维空间中。时间上相隔很远的观测可能来自同一地点，而连续到来的观测也可能因跳转而相距甚远。一个只沿时间轴递推的状态可以概括“刚才发生了什么”，却没有天然机制回答“当前位置附近过去出现过什么”。
+
+显式网格、坐标表和近邻索引能够精确保存空间历史，但其容量或查询成本通常随已访问位置增加。本文研究另一类目标：把位置--观测关联压缩进固定大小的矩阵，在当前坐标用一次键查询得到有损但连续的邻域回忆。它不是完整地图，也不负责定位、可达性或无损回放；它是一种能够附着在时序模型旁边的空间经验状态。
+
+快速权重将键值关联写入矩阵，并以矩阵--向量乘法完成固定容量检索\citep{schmidhuber1992,ba2016,katharopoulos2020,schlag2021}。Delta 规则用当前值与旧预测之间的残差替代盲目累加，从而减少同一键上的重复写入和关联干扰\citep{schlag2021,yang2024deltanet}。然而，传统 Delta 的基本事件仍是一个孤立地址：它只校正当前键，无法利用“智能体正从一个相近位置移动到另一个相近位置”这一事实。
+
+最直接的补救是把当前值同时写回若干最近地址，但固定窗口会引入新的长度超参数，无条件复用还会在跳转时传播错误。另一种做法是为每个时间步学习门控，但这会把一个清晰的几何问题交给额外网络。我们的出发点更小：连续路线已经在相邻位置键的夹角中留下证据。若两键几乎正交，当前事实不应回传；若两键高度重合，它很可能描述同一局部邻域。问题只剩下如何在相关键之间写入而不重复计数。
+
+\method 由此产生。当前键与前一键组成一个二列局部块；块 Gram 矩阵的伪逆产生一对局部对偶方向，使对当前地址的校正不会直接改变前一地址的读出，反之亦然。随后，平方余弦相干度只调节前一地址的残差收缩强度。这里没有独立的预测器或门控器：地址块决定可写方向，地址相干度决定可运输程度，当前观测仍是唯一监督信号。
+
+这一结构还有一个重要结果。把残差展开后，每一步都是 $\M_t=\A_t\M_{t-1}+\B_t$ 的秩二仿射递推，而 $\A_t$ 与 $\B_t$ 只依赖当前输入和相邻键。仿射映射的组合满足结合律，因此可用并行前缀扫描计算整段状态。这使 \method 不仅是一个在线空间记忆规则，也具备与并行线性递推和状态空间骨干相容的代数接口。
+
+本文贡献如下：
+\begin{itemize}
+  \item 提出 \method：以相邻两键形成最小地址块，用 Gram 对偶解耦写入方向，并用无参数的键相干度控制邻域信息运输；
+  \item 给出局部读出的精确收缩关系，证明当前地址按 $1-\eta$ 收缩、前一地址按 $1-\eta\rho_t$ 收缩，并说明正交、重合与序列起始边界均退化为 Delta；
+  \item 将更新写成可结合的秩二仿射映射，给出前缀扫描并行形式，以及作为二维/三维 Mamba、LSTM 和 RNN 空间侧挂插件的因果接口；
+  \item 在 16K--262K 的冻结历史模糊召回实验中进行盲种子验证，并用必要消融区分相干运输、普通数据复用、Gram 预条件和无条件传播。
+\end{itemize}
+
+\section{相关工作}
+
+\subsection{快速权重、线性注意力与 Delta 规则}
+
+快速权重用快速变化的参数保存短期关联\citep{schmidhuber1992,ba2016}。线性注意力可等价写成固定大小的矩阵递推，因此也可解释为快速权重程序\citep{katharopoulos2020,schlag2021}。DeltaNet 以当前键上的旧预测构造残差，避免外积写入对同一地址反复累加；Parallel DeltaNet 进一步给出沿序列维并行的分块算法\citep{yang2024deltanet}。\method 保留 Delta 的残差思想，但把单地址事件扩展为由相邻空间键诱导的局部二地址块。
+
+\subsection{投影更新与预条件 Delta}
+
+自适应滤波中的仿射投影方法使用一小块相关输入共同校正滤波器，可视为从单样本 LMS 到局部多样本投影的推广\citep{haykin2002adaptive}。近期 Preconditioned DeltaNet 从在线最小二乘曲率出发，用近似预条件改进一般序列递推，并设计了分块并行算法\citep{tumma2026pdn}。\method 与之目的不同：本文的 $2\times2$ Gram 逆不估计全局曲率，也不把同一个残差简单地预条件后写入；它构造两个局部对偶地址，并把当前目标以相干度加权运输到前一地址。实验中的“局部 Gram 单残差”仅是结构对照，不是对完整 Preconditioned DeltaNet 的复现。
+
+\subsection{Fourier 空间键与显式空间记忆}
+
+随机 Fourier 特征以有限维内积近似平移不变核\citep{rahimi2007}，多频位置编码也广泛用于表示连续坐标\citep{tancik2020}。当坐标通过正余弦键编码后，键内积天然随空间距离变化，因此可以形成近强远弱的模糊寻址。显式 Neural Map 与 MapNet 则将空间划分为结构化槽位，适合导航和可解释地图访问\citep{parisotto2018neuralmap,henriques2018mapnet}。\method 不替代显式地图，而是在容量不随访问点数量增长的前提下保存连续、模糊、可遗忘的空间经验。
+
+\subsection{循环网络、状态空间模型与空间插件}
+
+LSTM 通过门控循环状态建模长程时间依赖\citep{hochreiter1997lstm}，S4 与 Mamba 则以结构化或选择性的状态空间递推提高长序列效率\citep{gu2022s4,gu2023mamba}。这些模型的主轴仍是序列顺序。\method 提供的是正交的坐标索引状态：时序骨干负责“事件如何演化”，空间侧挂记忆负责“当前位置附近曾经出现什么”。本文只验证后者的算子级性能，端到端组合留作后续工作。
+
+\section{问题定义与设计原则}
+\label{sec:problem}
+
+考虑带坐标事件流
+\begin{equation}
+  \mathcal{D}=\{(\pvec_t,\vvec_t)\}_{t=1}^{T},
+  \qquad \pvec_t\in\Omega\subset\R^{d_p},\quad
+  \vvec_t\in\R^{d_v},
+  \label{eq:stream}
+\end{equation}
+其中 $d_p=2$ 或 $3$。当前位置由外部定位或上游网络给出。查询必须发生在 $\vvec_t$ 到达之前：
+\begin{equation}
+  \widehat{\vvec}_t=\M_{t-1}^{\T}\kvec_t,
+  \qquad \kvec_t=\phi(\pvec_t)\in\R^{d_k}.
+  \label{eq:read}
+\end{equation}
+实验目标不是当前干净值，而是当前位置高斯邻域内\emph{此前已经观测}信息的加权平均。令 $\mathcal{H}_{t^-}$ 为时刻 $t$ 前已访问的位置集合，$\ell_{t^-}(i)$ 为位置 $i$ 最近一次观测，则目标为
+\begin{equation}
+  \vvec_t^{\star}=
+  \frac{\sum_{i\in\mathcal{H}_{t^-}}
+  \exp\!\left(-\frac{\norm{\pvec_i-\pvec_t}^2}{2\sigma^2}\right)
+  \ell_{t^-}(i)}
+  {\sum_{i\in\mathcal{H}_{t^-}}
+  \exp\!\left(-\frac{\norm{\pvec_i-\pvec_t}^2}{2\sigma^2}\right)}.
+  \label{eq:historical-target}
+\end{equation}
+当前观测不进入自身目标。该定义同时考验精确重访、邻近但未精确重访以及跨越数万步后的历史召回。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig01_gaussian_fuzzy_recall.pdf}
+  \caption{历史高斯邻域模糊召回。左图给出理想核，中心图显示有限 Fourier 键的径向响应，右图说明历史观测按位置相似度参与目标。算子在当前观测写入前接受评分。}
+  \label{fig:gaussian}
+\end{figure}
+
+本文遵循五个设计原则：状态容量不随 $T$ 增长；当前观测不得泄漏进自身读出；空间邻近度由键几何而非固定时间窗口决定；跳转时运输必须自动关闭；完整递推必须能够写成可并行扫描的关联运算。
+
+\section{Block-Coherent Delta}
+\label{sec:method}
+
+\subsection{从单地址 Delta 到最小局部块}
+
+实验使用单位范数 Fourier 位置键。对 $L$ 个空间频率，
+\begin{equation}
+  \kvec_t=\frac{1}{\sqrt{L}}
+  \begin{bmatrix}
+  \cos(\wvec_1^{\T}\pvec_t)&\sin(\wvec_1^{\T}\pvec_t)&\cdots&
+  \cos(\wvec_L^{\T}\pvec_t)&\sin(\wvec_L^{\T}\pvec_t)
+  \end{bmatrix}^{\T},
+  \qquad \norm{\kvec_t}=1.
+  \label{eq:fourier-key}
+\end{equation}
+方法本身不要求特定 Fourier 采样方式；只要求相近坐标映射为相似键，并对键能量归一化。
+
+标准归一化 Delta 更新为
+\begin{equation}
+  \M_t=\M_{t-1}+\eta\frac{\kvec_t}{\norm{\kvec_t}^2}
+  \left(\vvec_t-\M_{t-1}^{\T}\kvec_t\right)^{\T}.
+  \label{eq:delta}
+\end{equation}
+它只修正当前地址。\method 取前一位置键 $\hvec_t=\kvec_{t-1}$，形成最小局部块
+\begin{equation}
+  \Kmat_t=[\kvec_t,\hvec_t]\in\R^{d_k\times2},
+  \qquad \Gmat_t=\Kmat_t^{\T}\Kmat_t.
+  \label{eq:block}
+\end{equation}
+这里没有可调窗口 $B$：一阶递推天然只提供“当前--前一”这一最小关系。扩大到更多历史键虽然可行，却会增加超参数、矩阵求逆和重复写入，偏离本文追求的最小结构。
+
+\subsection{相干度决定是否运输}
+
+局部路线连续性由平方余弦给出：
+\begin{equation}
+  \rho_t=
+  \frac{(\kvec_t^{\T}\hvec_t)^2}
+  {\norm{\kvec_t}^2\norm{\hvec_t}^2}
+  \in[0,1].
+  \label{eq:coherence}
+\end{equation}
+$\rho_t\approx0$ 表示相邻事件在键空间中几乎无关，当前信息不应回传；$\rho_t\approx1$ 表示它们属于同一局部地址方向，运输应接近一次完整校正。平方消除了 Fourier 相位符号造成的方向歧义，同时不引入学习参数。
+
+直接沿两条相关键写入会重复计算共享方向。为此定义局部对偶块
+\begin{equation}
+  \Dmat_t=\Kmat_t\Gmat_t^{\dagger}
+  =[\dvec_{0,t},\dvec_{1,t}],
+  \label{eq:dual}
+\end{equation}
+其中 $\dagger$ 为 Moore--Penrose 伪逆。当两键线性独立时，$\Kmat_t^{\T}\Dmat_t=I_2$，即
+\begin{equation}
+  \kvec_t^{\T}\dvec_{0,t}=1,\quad
+  \kvec_t^{\T}\dvec_{1,t}=0,\quad
+  \hvec_t^{\T}\dvec_{0,t}=0,\quad
+  \hvec_t^{\T}\dvec_{1,t}=1.
+  \label{eq:biorthogonal}
+\end{equation}
+因此两个方向可以独立控制两个地址的读出。Gram 对偶的作用不是增加模型容量，而是避免在相似键上把同一更新算两遍。
+
+\subsection{完整更新：先解耦，再运输}
+
+当前观测到达后，先从旧状态计算两个关于\emph{当前值}的残差：
+\begin{equation}
+  \evec_{0,t}=\vvec_t-\M_{t-1}^{\T}\kvec_t,
+  \qquad
+  \evec_{1,t}=\vvec_t-\M_{t-1}^{\T}\hvec_t.
+  \label{eq:two-residuals}
+\end{equation}
+\method 更新为
+\begin{equation}
+  \boxed{
+  \M_t=\M_{t-1}+\eta\left(
+  \dvec_{0,t}\evec_{0,t}^{\T}
+  +\rho_t\dvec_{1,t}\evec_{1,t}^{\T}
+  \right)}.
+  \label{eq:bcdelta}
+\end{equation}
+第一项是在当前地址执行的 Delta 校正；第二项把当前事实按空间相干度软运输到前一地址。需要强调，第二项不是重放前一观测：它询问“若当前和前一位置属于同一局部邻域，前一地址对当前事实的预测应被修正多少”。这正对应模糊空间召回，而不是精确时间序列复制。
+
+算法顺序保持严格因果：首先用 $\M_{t-1}$ 和 $\kvec_t$ 产生并评分历史读出；随后当前 $\vvec_t$ 到达，计算局部块、相干度与两个残差；最后用\cref{eq:bcdelta}巩固状态。第一个事件没有前一键时直接使用\cref{eq:delta}。
+
+\subsection{精确局部行为与边界退化}
+
+由\cref{eq:biorthogonal}可直接得到
+\begin{align}
+  \M_t^{\T}\kvec_t
+  &=\M_{t-1}^{\T}\kvec_t+\eta\evec_{0,t},
+  &\vvec_t-\M_t^{\T}\kvec_t&=(1-\eta)\evec_{0,t},
+  \label{eq:current-contract}\\
+  \M_t^{\T}\hvec_t
+  &=\M_{t-1}^{\T}\hvec_t+\eta\rho_t\evec_{1,t},
+  &\vvec_t-\M_t^{\T}\hvec_t&=(1-\eta\rho_t)\evec_{1,t}.
+  \label{eq:previous-contract}
+\end{align}
+因此，当前地址保留标准 Delta 的收缩率，前一地址的修正强度完全由几何相干度决定。该结论解释了三个边界：
+\begin{itemize}
+  \item 当 $\rho_t=0$ 时，运输项关闭，\method 等于当前地址上的 Delta；
+  \item 当两键重合时，伪逆把重复方向合并，两个半方向之和仍退化为一次 Delta，而不是双倍写入；
+  \item 当 $0\leq\eta\leq2$ 时，局部双正交坐标中的两个非平凡模态分别为 $1-\eta$ 与 $1-\eta\rho_t$，其绝对值不超过 1。
+\end{itemize}
+最后一条是局部模态稳定性，不等同于任意病态 Gram 块下的全局欧氏范数保证。实现使用伪逆处理近退化块；冻结实验中的全部方法运行均保持有限。
+
+\section{并行结构与空间侧挂接口}
+\label{sec:parallel}
+
+\subsection{秩二仿射递推}
+
+展开\cref{eq:bcdelta}可得
+\begin{equation}
+  \M_t=\A_t\M_{t-1}+\B_t,
+  \label{eq:affine}
+\end{equation}
+其中
+\begin{align}
+  \A_t&=I-\eta\left(
+  \dvec_{0,t}\kvec_t^{\T}
+  +\rho_t\dvec_{1,t}\hvec_t^{\T}
+  \right),
+  \label{eq:A}\\
+  \B_t&=\eta(\dvec_{0,t}+\rho_t\dvec_{1,t})\vvec_t^{\T}.
+  \label{eq:B}
+\end{align}
+$\A_t$ 是单位阵加秩至多为 2 的修正。所有 $\Kmat_t$、$\rho_t$、$\Dmat_t$、$\A_t$ 与 $\B_t$ 都只依赖 $(\kvec_{t-1},\kvec_t,\vvec_t)$，因而可对整段序列并行预计算。
+
+定义仿射对的组合
+\begin{equation}
+  (\A_2,\B_2)\circ(\A_1,\B_1)
+  =\left(\A_2\A_1,\;\A_2\B_1+\B_2\right).
+  \label{eq:compose}
+\end{equation}
+矩阵乘法与加法的结合律保证该组合也满足结合律。因此，全部前缀状态可以由树形扫描在 $O(\log T)$ 并行深度内求得；分块实现还可保留每步的低秩结构，而不必逐步物化完整 $d_k\times d_k$ 转移矩阵。本文给出的是精确代数并行性，当前 NumPy 参考实现仍按事件循环，尚未实现或计时融合 GPU 内核。实际吞吐优势需要像 Parallel DeltaNet 那样的专用分块核验证\citep{yang2024deltanet}。
+
+在线推理时，读出和更新的主成本均为 $O(d_kd_v)$，局部 $2\times2$ Gram 求逆为 $O(d_k)$；主状态为 $O(d_kd_v)$，不随序列长度增长。与标准 Delta 相比，\method 增加一个前一键和常数个向量临时量，不增加序列长度相关缓存。
+
+\subsection{作为二维/三维 Mamba、LSTM 与 RNN 的空间插件}
+
+令 $F_\theta$ 表示任意时序骨干，$E_v$ 将当前观测编码到写入值空间，$P_m$ 将空间回忆投影到骨干维度。一个严格因果的空间侧挂接口为
+\begin{equation}
+\begin{aligned}
+  \kvec_t&=\phi(\pvec_t),\qquad
+  \vvec_t^{\rm space}=\M_{t-1}^{\T}\kvec_t,\\
+  \bm{z}_t&=F_\theta\!\left(\bm{z}_{t-1},
+  [\bm{x}_t^{-};P_m\vvec_t^{\rm space}]\right),\\
+  \M_t&=\operatorname{BCDelta}
+  \left(\M_{t-1},\kvec_{t-1},\kvec_t,E_v(\bm{o}_t)\right),
+  \label{eq:sidecar}
+\end{aligned}
+\end{equation}
+其中 $\bm{x}_t^{-}$ 只含当前观测揭示前可用的信息，$\bm{o}_t$ 在空间读出完成后才参与写入。$F_\theta$ 可以是普通 RNN、LSTM 或 Mamba。二维与三维的区别只在 $\pvec_t$ 和 Fourier 频率 $\wvec_\ell$ 的维数，\method 公式不变。
+
+这个接口适合两类场景。第一，机器人或无人机沿连续轨迹采样时，空间状态可在重访附近提供历史传感上下文。第二，图像、体素或点云被串行为序列输入 Mamba/RNN 时，空间侧挂状态可恢复被扫描顺序打散的物理邻近关系。它是“时序骨干＋坐标记忆”的插件结构，而不是把 \method 本身宣称为完整的二维/三维 Mamba。
+
+\section{实验}
+\label{sec:experiments}
+
+\subsection{冻结协议}
+
+所有实验沿用 S3 的先查询后写入历史高斯邻域任务。空间为 $96\times96$ 网格，值维数为 6，位置键含 32 对 Fourier 特征，目标核宽度为 $\sigma=0.045$，观测噪声标准差为 0.015。只在序列后半段评分，每 8 步查询一次，并额外评分强制历史重访。评价指标为\cref{eq:historical-target}上的均方误差，越低越好。
+
+路线分为三档。\emph{简单}路线以持续局部移动和平滑 RBF 值场为主；\emph{混合}路线增加跳转，并使用更复杂的连续与分区值场；\emph{复杂}路线复刻 S3 benchmark，包含多尺度 RBF、Voronoi 分区、随机跳转、短到超长程强制重访、局部场突变和有限 Fourier 串扰。每档均含静态与动态版本。全部路线测试 16,384 和 65,536 步，计算量最大的 262,144 步测试集中于复杂静态与复杂动态环境。
+
+主结果只使用五个未参与开发的盲种子 $\{82009,98299,114689,131101,147481\}$。\method 与同学习率 Delta 及所有结构消融统一使用 $\eta=0.025$；强 Delta 使用预先冻结的 $\eta=0.05$。S3 使用其论文参数，作为外部参照而非方法组件。置信区间由环境--长度--种子配对改善进行 bootstrap 得到。
+
+\subsection{必要对照}
+
+实验只保留能区分核心解释的对照：
+\begin{itemize}
+  \item \textbf{同率 Delta 与强 Delta：}区分结构收益与学习率收益；
+  \item \textbf{APA-2 历史值：}两个地址分别拟合其各自历史观测，检验一般双样本复用是否足够；
+  \item \textbf{无权当前值传播：}把当前值完整写向前一地址，检验相干权重是否必要；
+  \item \textbf{相干运输但无 Gram：}沿原始归一化键运输，检验局部对偶是否必要；
+  \item \textbf{局部 Gram 单残差：}只用当前残差和当前对偶方向，检验收益是否只是局部预条件；
+  \item \textbf{S3：}比较另一种面向相同历史模糊召回目标、但采用频层可靠度与衰减的算子。
+\end{itemize}
+
+\subsection{盲测长程结果}
+
+\Cref{tab:main,fig:main}显示，优势随序列变长和环境动态性增强而扩大。在 65K 的六类环境中，\method 相对强 Delta 改善 $2.23\%$--$8.35\%$；在 262K 复杂动态与静态环境中分别改善 $8.24\%$ 和 $4.56\%$。汇总全部 70 个盲种子--环境--长度配对，\method 相对同率 Delta 改善 $4.51\%$（95\% CI：$[4.18,4.92]$），70/70 获胜；相对强 Delta 改善 $6.64\%$（$[5.66,7.61]$），61/70 获胜。
+
+相对 S3，\method 的汇总配对改善为 $1.35\%$（$[0.15,2.30]$），但只在 49/70 配对中获胜。它在 262K 两个复杂环境和多数动态环境领先，在 16K 简单静态等条件下落后。因此，结果支持 \method 在连续、长程和干扰累积路线中的优势，不支持“对所有空间召回环境支配 S3”的说法。
+
+\begin{table}[!htbp]
+\centering
+\caption{盲种子长程历史模糊召回。数值为五种子平均 MSE；Gain 为 \method 相对强 Delta 的配对改善。越低越好。}
+\label{tab:main}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+长度 & 环境 & 强 Delta & \method & Gain & S3 \\
+\midrule
+65K & 复杂动态 & .259566 & \textbf{.238176} & +8.35\% & .248757 \\
+65K & 复杂静态 & .245367 & \textbf{.235296} & +4.16\% & .239529 \\
+65K & 混合动态 & .305433 & \textbf{.287546} & +6.15\% & .299226 \\
+65K & 混合静态 & .321661 & \textbf{.312428} & +3.16\% & .315723 \\
+65K & 简单动态 & .400586 & \textbf{.383884} & +4.19\% & .391348 \\
+65K & 简单静态 & .421871 & .411990 & +2.23\% & \textbf{.398229} \\
+\midrule
+262K & 复杂动态 & .261136 & \textbf{.239865} & +8.24\% & .250139 \\
+262K & 复杂静态 & .246658 & \textbf{.235646} & +4.56\% & .242201 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig02_blind_long_horizon.pdf}
+  \caption{五个未参与开发种子的盲测长程结果。红色为静态环境，灰色为动态环境；正值表示 \method 的误差低于预先冻结的强 Delta。误差条为配对 bootstrap 95\% 置信区间。}
+  \label{fig:main}
+\end{figure}
+
+\subsection{机制消融与相干边界}
+
+\begin{table}[!htbp]
+\centering
+\caption{盲测必要消融。正值表示完整 \method 更优；区间为配对 bootstrap 95\% CI。}
+\label{tab:ablation}
+\small
+\begin{tabular}{P{0.48\linewidth}rrr}
+\toprule
+对照 & 改善 & 95\% CI & 胜场 \\
+\midrule
+同率 Delta & +4.51\% & [4.18, 4.92] & 70/70 \\
+强 Delta & +6.64\% & [5.66, 7.61] & 61/70 \\
+APA-2 历史值 & +4.38\% & [3.86, 4.96] & 65/70 \\
+无权当前值传播 & +5.38\% & [4.26, 6.64] & 70/70 \\
+相干运输但无 Gram & +7.47\% & [6.56, 8.24] & 66/70 \\
+局部 Gram 单残差 & +20.78\% & [19.68, 21.89] & 70/70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig03_mechanism_and_coherence.pdf}
+  \caption{机制与边界。左图排除一般数据复用、无条件传播、去除 Gram 和单残差预条件解释；右图按相邻键平方余弦分层，检验收益是否随路线相干度增强。}
+  \label{fig:mechanism}
+\end{figure}
+
+\Cref{tab:ablation,fig:mechanism}表明，二地址数据复用本身并不能解释结果：APA-2 和无权传播均低于完整方法。去除 Gram 对偶后，相干运输会沿两个相关原始方向相互污染；只保留 Gram 当前方向又失去运输收益。只有“对偶解耦＋相干运输”同时存在时，局部块才按\cref{eq:current-contract,eq:previous-contract}工作。
+
+按 $\rho_t<0.25$、$0.25\leq\rho_t<0.75$ 和 $\rho_t\geq0.75$ 分层后，\method 相对同率 Delta 的盲测改善分别为 $3.24\%$、$3.36\%$ 和 $5.31\%$。收益在高相干转移中最大，符合机制预测；低相干段仍保持正收益，说明跳转没有造成运输失稳。开发阶段的另一组五种子得到相同趋势：对应改善为 $3.77\%$、$4.29\%$ 和 $5.82\%$。
+
+\subsection{实验结论}
+
+证据支持三点。第一，有限 Fourier 键能够提供近强远弱的模糊空间地址。第二，\method 在完全未见种子上稳定优于两个 Delta 对照，且长程动态路线获益最大。第三，收益来自 Gram 对偶与相干运输的组合，而不是更高学习率、普通双样本复用或单纯预条件。当前实验尚不能证明真实机器人收益、三维泛化或并行硬件加速。
+
+\section{讨论与局限}
+
+\paragraph{为什么是“Block-Coherent”。}
+“Block”表达的不是更大的记忆窗口，而是单点 Delta 所缺少的最小局部关系；两个相邻键已经足够定义一个 $2\times2$ Gram 几何。“Coherent”表达的不是学习门控，而是由地址重叠直接计算的运输强度。这个命名也划定了创新边界：本文不是用更多模块包围 Delta，而是把 Delta 的基本写入单位从一个地址提升为一个几何自洽的局部块。
+
+\paragraph{空间连续性是归纳偏置，不是普遍真理。}
+当连续移动意味着邻近位置具有相关观测时，运输可改善局部历史估计；若任务中相邻坐标的语义完全无关，或位置键不能反映真实邻近度，该偏置可能无效。相干度只观察地址几何，不观察墙体、楼层和可达性。机器人场景应把拓扑或学习到的度量纳入位置键。
+
+\paragraph{它保存经验，不是地图。}
+固定矩阵提供连续、有损、会互相干扰的空间回忆。需要精确占据栅格、完整轨迹、法律可审计记录或无损回放时，应使用显式地图或数据库。\method 更适合把模糊历史上下文交给下游感知或控制网络。
+
+\paragraph{二维证据与三维接口。}
+公式对 $d_p=3$ 不变，但本文正式实验仅覆盖二维合成扫描。将其称为三维插件是结构可扩展性主张，不是三维性能结论。真实点云、RGB-D、无人机轨迹和多楼层环境需要独立验证。
+
+\paragraph{并行性与实际速度。}
+\Cref{eq:compose}证明递推可以做关联前缀扫描，但参考代码尚未实现低秩分块 GPU 核，也没有报告墙钟时间或显存吞吐。因此本文只主张“可并行”，不主张“已经比 DeltaNet、Mamba 或 LSTM 更快”。
+
+\paragraph{与通用序列建模的边界。}
+实验值是合成空间观测，不是词向量或语言模型隐藏状态。相似词向量也能作为键，但“相邻时间键的高余弦等于可运输语义”并不总成立。若用于文本，应重新定义块邻接与相干意义，并进行端到端语言建模评估。
+
+\paragraph{统计与实验范围。}
+主结论来自五个盲种子和六类合成环境。尽管 70 个配对及独立开发种子表现一致，样本规模仍不足以替代真实数据。后续工作应加入真实轨迹、不同键编码、三维场景、显式近邻/地图基线，以及等预算的现代门控线性记忆对照。
+
+\section{结论}
+
+本文提出 \method，一种面向长程模糊空间记忆的最小块 Delta 算子。它从一个简单问题出发：当前事实除了校正当前位置，是否也应修复刚刚经过的邻近位置？相邻两键形成局部块，Gram 对偶把两个地址的写入方向解耦，平方余弦相干度决定当前事实向前一地址运输的强度。由此得到一条统一原则：先解耦地址，再服从几何运输。
+
+冻结盲测中，\method 在全部 70 个配对上优于同学习率 Delta，并在 262K 复杂动态和静态环境中相对强 Delta 分别降低 $8.24\%$ 与 $4.56\%$ 的误差。消融把收益定位到 Gram 对偶与相干运输的共同作用。完整更新还可写成可结合的秩二仿射递推，因而具备前缀扫描并行性和固定容量状态。作为空间侧挂记忆，它可以向 Mamba、LSTM 或一般 RNN 提供二维/三维坐标索引的历史上下文；但真实场景、三维性能和融合内核仍需后续验证。
+
+\section*{声明}
+
+\paragraph{经费。} 本研究未获得任何机构的经费、基金或其他资助。
+
+\paragraph{利益冲突。} 作者声明不存在与本文内容相关的财务或非财务利益冲突。
+
+\paragraph{数据可用性。} 本研究使用按\cref{sec:experiments}所述协议生成的合成数据。支持本文结论的生成数据与处理结果随复现材料提供，亦可向通信作者合理申请。
+
+\paragraph{代码可用性。} 算子实现、冻结配置、逐种子结果、统计脚本和制图脚本包含在随稿复现材料中。
+
+\paragraph{作者贡献。} 作者独立完成研究构思、方法开发与实现、实验设计与执行、结果分析以及论文撰写和修订。
+
+\paragraph{伦理审批。} 不适用。本研究不涉及人类参与者、动物或可识别个人数据。
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

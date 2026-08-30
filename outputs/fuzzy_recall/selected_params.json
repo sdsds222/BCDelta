@@ -1,0 +1,47 @@
+{
+  "s3": {
+    "config": "s3__eta-0.05__long-65536__ratio-0.5",
+    "stable": true,
+    "validation_mse": 0.3051787310504319
+  },
+  "wk1_ek1_qk": {
+    "config": "wk1_ek1_qk__eta-0.05__trace-0.2__hl-65536",
+    "stable": true,
+    "validation_mse": 0.32276097890724054
+  },
+  "wk1_ek1_qk1": {
+    "config": "wk1_ek1_qk1__eta-0.05__trace-0.2__hl-65536",
+    "stable": true,
+    "validation_mse": 0.32568507149249576
+  },
+  "wk1_ek_qk": {
+    "config": "wk1_ek_qk__eta-0.05__trace-0.2__hl-1e+30",
+    "stable": true,
+    "validation_mse": 0.31928280311370344
+  },
+  "wk1_ek_qk1": {
+    "config": "wk1_ek_qk1__eta-0.05__trace-0.2__hl-65536",
+    "stable": true,
+    "validation_mse": 0.3231370993168409
+  },
+  "wk_ek1_qk": {
+    "config": "wk_ek1_qk__eta-0.05__trace-0.2__hl-16384",
+    "stable": true,
+    "validation_mse": 0.3259422692058238
+  },
+  "wk_ek1_qk1": {
+    "config": "wk_ek1_qk1__eta-0.05__trace-0.95__hl-1e+30",
+    "stable": true,
+    "validation_mse": 0.3192702642686173
+  },
+  "wk_ek_qk": {
+    "config": "wk_ek_qk__eta-0.05__trace-0__hl-65536",
+    "stable": true,
+    "validation_mse": 0.3209175126869719
+  },
+  "wk_ek_qk1": {
+    "config": "wk_ek_qk1__eta-0.05__trace-0.2__hl-16384",
+    "stable": true,
+    "validation_mse": 0.32605327344209023
+  }
+}

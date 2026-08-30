@@ -1,0 +1,17 @@
+scenario,route,sensor,seed,horizon,method,config,mse,stable,adjacent_key_cosine,validation
+smooth_delay16,smooth,delay16,6827,4096,delta,wk_ek_qk__eta-0.1__trace-0__hl-16384,0.993538165098881,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,tp,wk_ek1_qk1__eta-1__trace-0.95__hl-16384,0.9536326126243154,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,variant2,wk_ek1_qk__eta-0.1__trace-0.2__hl-16384,0.9979756393372754,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,s3,s3__eta-0.2__long-16384__ratio-0.25,0.9979424705862223,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,last_value,last_value,1.6187717959485712,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,ema,ema,1.2931342867688036,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,linear_extrapolation,linear_extrapolation,1.8582394959876751,True,0.8441860645320084,False
+smooth_delay16,smooth,delay16,6827,4096,current_noisy_oracle,current_noisy_oracle,0.0044876627466181665,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,delta,wk_ek_qk__eta-0.1__trace-0__hl-16384,0.7373961851298905,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,tp,wk_ek1_qk1__eta-1__trace-0.95__hl-16384,0.1185451583149388,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,variant2,wk_ek1_qk__eta-0.1__trace-0.2__hl-16384,0.7415321854293201,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,s3,s3__eta-0.2__long-16384__ratio-0.25,0.6525371168021324,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,last_value,last_value,0.17660911967025697,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,ema,ema,0.46848995333581234,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,linear_extrapolation,linear_extrapolation,0.17175110120816078,True,0.8441860645320084,False
+smooth_dense,smooth,dense,6827,4096,current_noisy_oracle,current_noisy_oracle,0.0044581328999791815,True,0.8441860645320084,False

@@ -1,0 +1,22 @@
+{
+  "delta": {
+    "config": "delta__eta-0.025__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.3776064563678087
+  },
+  "structural_global": {
+    "config": "structural_global__eta-0.2__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.35058741926688725
+  },
+  "structural_spectral": {
+    "config": "structural_spectral__eta-0.2__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.3513115434709111
+  },
+  "band_fraction_protect": {
+    "config": "band_fraction_protect__eta-0.2__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.349636494457006
+  },
+  "query_protect": {
+    "config": "query_protect__eta-0.05__rate-1__long-1e+30__decay-1__protect-0.75__power-0",
+    "validation_mse": 0.36810346471502237
+  }
+}

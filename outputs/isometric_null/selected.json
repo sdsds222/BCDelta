@@ -1,0 +1,14 @@
+{
+  "delta": {
+    "config": "delta__eta-0.025__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.3776064563678087
+  },
+  "exact_global": {
+    "config": "exact_global__eta-0.4__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.344032050538579
+  },
+  "isometric_global": {
+    "config": "isometric_global__eta-0.4__rate-1__long-1e+30__decay-1__protect-0__power-1",
+    "validation_mse": 0.34658428108865813
+  }
+}
